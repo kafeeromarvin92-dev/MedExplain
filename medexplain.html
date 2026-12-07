@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f8fc">
+<title>MedExplain - Understand Your Medicine</title>
+<style>
+  :root{color-scheme:light;--ink:#162b3a;--muted:#60717d;--teal:#087f78;--teal-dark:#066761;--mint:#e7f6f3;--line:#dce7e9;--paper:#fff;--canvas:#f5f8fc;--gold:#e4a93a;--shadow:0 20px 55px rgba(27,57,71,.09)}
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% 0%,rgba(190,232,224,.45),transparent 34rem),var(--canvas);padding:0 24px 56px;color:var(--ink)}
+  .top{max-width:1080px;margin:0 auto;padding:24px 0 30px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:800;letter-spacing:-.04em;font-size:19px}
+  .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#10988d,#056b68);color:#fff;font-size:21px;box-shadow:0 7px 16px rgba(8,127,120,.2)}
+  .language-control{display:grid;justify-items:end;gap:4px}
+  .language-picker{display:flex;align-items:center;gap:10px;margin:0;color:var(--muted);font-size:13px;font-weight:700}
+  .language-picker select{width:auto;min-width:145px;margin:0}
+  .language-hint{margin:0;color:var(--muted);font-size:11px;text-align:right}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:42px 0 18px}
+  .hero-copy{max-width:680px}
+  .eyebrow{margin:0 0 12px;color:var(--teal);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+  .hero h1{max-width:630px;margin:0;color:var(--ink);font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.055em}
+  .hero-copy>p:last-of-type{max-width:610px;margin:16px 0 0;color:var(--muted);font-size:17px;line-height:1.65}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:21px}
+  .pill{display:inline-flex;align-items:center;gap:7px;background:var(--mint);color:#08746d;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:750}
+  .hero-aside{flex:0 0 210px;padding:18px;border:1px solid rgba(8,127,120,.12);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:0 12px 30px rgba(32,75,82,.06)}
+  .hero-aside strong{display:block;font-size:13px}
+  .hero-aside span{display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5}
+  main{max-width:860px;margin:0 auto}
+  .stepper{display:flex;align-items:center;gap:0;margin:6px 0 18px;padding:0;list-style:none}
+  .stepper li{display:flex;align-items:center;gap:9px;min-width:0;color:#84949d;font-size:12px;font-weight:750}
+  .stepper li:not(:last-child)::after{content:"";width:clamp(20px,7vw,72px);height:1px;margin:0 12px;background:var(--line)}
+  .step-dot{display:grid;place-items:center;flex:0 0 30px;height:30px;border:1px solid #d4e0e3;border-radius:50%;background:#fff;color:#758790;font-size:12px}
+  .stepper li.active{color:var(--teal-dark)}
+  .stepper li.active .step-dot,.stepper li.complete .step-dot{border-color:var(--teal);background:var(--teal);color:#fff}
+  .card{margin-bottom:18px;padding:clamp(22px,4vw,36px);border:1px solid rgba(199,216,220,.72);border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}
+  .step-heading{display:flex;align-items:flex-start;gap:15px;margin-bottom:20px}
+  .step-number{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:15px;background:var(--mint);color:var(--teal);font-weight:850;font-size:15px}
+  h2{margin:2px 0 0;font-size:clamp(21px,3vw,27px);line-height:1.2;letter-spacing:-.035em}
+  h3{margin:26px 0 10px;font-size:17px;letter-spacing:-.02em}
+  p{line-height:1.65}
+  .step-intro{margin:5px 0 0;color:var(--muted);font-size:14px}
+  .upload-zone{position:relative;display:flex;align-items:center;gap:16px;min-height:104px;margin:22px 0 14px;padding:20px;border:1.5px dashed #9dcac5;border-radius:18px;background:linear-gradient(135deg,#f3fbf9,#fbfdfd);cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+  .upload-zone:hover,.upload-zone:focus-within{border-color:var(--teal);background:#effaf7;transform:translateY(-1px)}
+  .upload-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:#dff3ef;color:var(--teal);font-size:23px}
+  .upload-copy{display:grid;gap:4px;min-width:0}
+  .upload-copy strong{font-size:15px}
+  .upload-copy small{color:var(--muted);font-size:12px}
+  .upload-action{margin-left:auto;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--teal-dark);font-size:12px;font-weight:800}
+  #fileInput{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+  #preview{display:none;width:100%;max-height:380px;margin:14px 0 0;border:1px solid var(--line);border-radius:16px;background:#f7fafb;object-fit:contain}
+  .privacy{margin:16px 0;color:#687983;font-size:12px;line-height:1.65}
+  .big-btn{width:100%;min-height:52px;margin-top:8px;padding:14px 18px;border:0;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}
+  .big-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(8,127,120,.17)}
+  .big-btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(8,127,120,.22);outline-offset:2px}
+  .big-btn:disabled{opacity:.48;cursor:not-allowed}
+  .btn-blue,.btn-green{background:linear-gradient(135deg,#098a82,#066a68);color:#fff}
+  .btn-outline{border:1px solid #b9d8d4;background:#fff;color:var(--teal-dark)}
+  input,textarea,select{width:100%;margin-top:7px;padding:12px 14px;border:1px solid #d5e0e4;border-radius:12px;background:#fff;color:var(--ink);font-size:15px}
+  select{cursor:pointer}
+  textarea{min-height:86px;resize:vertical;line-height:1.55}
+  label{display:block;margin-top:16px;font-weight:700;font-size:13px}
+  .notice{margin:16px 0;padding:15px 16px;border:1px solid #f1dfb7;border-left:4px solid var(--gold);border-radius:13px;background:#fff9eb;color:#69541f;font-size:13px;line-height:1.65}
+  .notice strong{color:#57430f}
+  .small{color:var(--muted);font-size:12px}
+  .confidence-card{display:flex;align-items:center;gap:10px;margin:8px 0 15px;padding:11px 13px;border-radius:12px;background:#f1f8f6;color:#416b67}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+  .translation{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fbfdfd}
+  .translation legend{padding:0 6px;color:var(--teal-dark);font-weight:800}
+  .translation label{font-size:12px;font-weight:650}
+  .check-row{display:flex;align-items:flex-start;gap:11px;margin:20px 0;line-height:1.55;color:#42545e;font-size:13px}
+  .check-row input{flex:0 0 auto;width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal)}
+  .result-head{padding:21px;border-radius:18px;background:linear-gradient(135deg,#eaf7f4,#f5faf9)}
+  .result-kicker{margin:0 0 5px;color:var(--teal);font-size:11px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+  #resultMedicine{margin:0;font-size:26px}
+  #resultPurpose{margin:8px 0 0;color:#49636c}
+  #resultInstructions,#resultWarnings,#resultCommonUse,#resultPossibleWarnings{margin:0;padding:17px;border:1px solid var(--line);border-radius:14px;background:#fbfdfd;white-space:pre-wrap;line-height:1.75}
+  .language-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .language-choice label{margin:0}
+  .language-choice select{max-width:220px;margin:0}
+  .calendar-dose{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #e8eef0}
+  .calendar-dose a{color:var(--teal-dark);font-weight:800;text-decoration:none}
+  .calendar-dose a:hover{text-decoration:underline}
+  .hidden{display:none!important}
+  [aria-live]{line-height:1.55}
+  @media(max-width:700px){body{padding:0 16px 36px}.hero{padding-top:32px}.hero-aside{display:none}.stepper li:not(:last-child)::after{width:clamp(10px,6vw,35px);margin:0 7px}.stepper li{gap:6px}.stepper-label{font-size:0}.step-dot{font-size:12px}}
+  @media(max-width:520px){.top{padding-top:16px}.topbar{align-items:flex-start}.language-picker{display:grid;gap:4px;font-size:11px}.language-picker select{min-width:125px;padding:9px 10px;font-size:13px}.hero{padding-top:26px}.hero h1{font-size:37px}.hero-copy>p:last-of-type{font-size:15px}.stepper{justify-content:space-between}.stepper li:not(:last-child)::after{width:10px;margin:0 2px}.stepper-label{display:none}.card{padding:21px 17px;border-radius:20px}.upload-zone{gap:11px;padding:15px}.upload-icon{flex-basis:42px;height:42px}.upload-action{padding:8px 10px}.form-grid{grid-template-columns:1fr}.language-choice{display:grid;justify-content:stretch}.language-choice select{max-width:none}.calendar-dose{align-items:flex-start;flex-direction:column}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✚</span>
+      <span>MedExplain</span>
+    </div>
+    <div class="language-control">
+      <label class="language-picker" for="languageSelect">
+        <span data-ui="displayLanguage">Choose explanation language</span>
+        <select id="languageSelect" aria-label="Choose explanation language" data-ui-aria="displayLanguage">
+          <option value="en">English</option>
+          <option value="lg">Luganda</option>
+          <option value="sw">Kiswahili</option>
+          <option value="nyn">Runyankole</option>
+        </select>
+      </label>
+      <p class="language-hint" data-ui="languageHint">Choose before scanning. Only this language's instructions will be shown.</p>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow" data-ui="tagline">Understand medicine instructions in English, Luganda, Kiswahili, and Runyankole.</p>
+      <h1 data-ui="heroTitle">Medicine instructions, made clearer.</h1>
+      <p data-ui="heroSubtitle">Read a label. Review what matters. Understand it in your language.</p>
+      <div class="hero-tags">
+        <span class="pill" data-ui="badgeAi">AI-assisted label reading</span>
+        <span class="pill" data-ui="badgeLanguages">English + 3 local languages</span>
+      </div>
+    </div>
+    <aside class="hero-aside">
+      <strong data-ui="asideTitle">Clarity before care</strong>
+      <span data-ui="safetyShort">Always review medicine instructions with the package or a pharmacist.</span>
+    </aside>
+  </div>
+</header>
+
+<main>
+  <ol class="stepper" aria-label="MedExplain steps">
+    <li class="active" data-step-indicator="1"><span class="step-dot">1</span><span class="stepper-label" data-ui="stepPhoto">Photo</span></li>
+    <li data-step-indicator="2"><span class="step-dot">2</span><span class="stepper-label" data-ui="stepReview">Review</span></li>
+    <li data-step-indicator="3"><span class="step-dot">3</span><span class="stepper-label" data-ui="stepUnderstand">Understand</span></li>
+  </ol>
+
+  <section class="card" id="step1">
+    <div class="step-heading">
+      <span class="step-number">01</span>
+      <div>
+        <h2 data-ui="step1Title">Photograph a medicine label or prescription</h2>
+        <p class="step-intro" data-ui="step1Intro">Use a clear, well-lit photo. MedExplain reads visible text; it does not decide what dose you should take.</p>
+      </div>
+    </div>
+    <label class="upload-zone" for="fileInput">
+      <span class="upload-icon" aria-hidden="true">↥</span>
+      <span class="upload-copy">
+        <strong data-ui="uploadPrompt">Choose a photo</strong>
+        <small data-ui="uploadHint">JPG, PNG, or WebP · up to 8 MB</small>
+      </span>
+      <span class="upload-action" aria-hidden="true">↗</span>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Choose a medicine photo" data-ui-aria="uploadPrompt">
+    </label>
+    <img id="preview" alt="Selected medicine photo preview" data-ui-alt="uploadPrompt">
+    <p class="privacy" data-ui="privacy">Your photo is sent to Google Gemini for reading. Extracted English text is sent to Sunbird AI for Luganda, Kiswahili, and Runyankole translation. MedExplain does not save the photo. Continue only if you are comfortable sharing it with these services.</p>
+    <button class="big-btn btn-blue" id="analyzeButton" type="button" data-ui="analyze">Read the label</button>
+    <p id="loading" class="small hidden" role="status" aria-live="polite" data-ui="loading">Reading the label…</p>
+    <p id="error" class="hidden notice" role="alert"></p>
+  </section>
+
+  <section class="card hidden" id="step2">
+    <div class="step-heading">
+      <span class="step-number">02</span>
+      <div><h2 data-ui="step2Title">Review the details carefully</h2></div>
+    </div>
+    <div class="notice" data-ui="safety">Safety first: AI can misread handwriting or medicine labels. Check every medicine name and instruction against the original package or prescription, or ask a pharmacist. MedExplain does not provide medical advice.</div>
+    <p id="confidence" class="confidence-card small"></p>
+    <p id="uncertainty" class="notice hidden"></p>
+    <label for="sourceText" data-ui="sourceText">Text read from the photo</label>
+    <textarea id="sourceText" readonly></textarea>
+    <div class="form-grid">
+      <label for="medicineName"><span data-ui="medicineName">Medicine name</span>
+        <input id="medicineName" autocomplete="off">
+      </label>
+      <label for="medicineStrength"><span data-ui="strength">Strength as printed (if visible)</span>
+        <input id="medicineStrength" autocomplete="off">
+      </label>
+    </div>
+    <label for="activeIngredient"><span data-ui="activeIngredient">Active ingredient, if clearly identified</span>
+      <input id="activeIngredient" autocomplete="off">
+    </label>
+    <label for="sourceInstructions" data-ui="sourceInstructions">Instructions as printed (if visible)</label>
+    <textarea id="sourceInstructions"></textarea>
+    <div class="form-grid">
+      <label for="doseTimes"><span data-ui="doseTimes">Dose times confirmed from the prescription (24-hour time, comma-separated)</span>
+        <input id="doseTimes" placeholder="08:00, 14:00, 20:00" inputmode="text">
+      </label>
+      <label for="durationDays"><span data-ui="durationDays">Number of days confirmed</span>
+        <input id="durationDays" type="number" min="1" max="365">
+      </label>
+    </div>
+    <p class="small" data-ui="scheduleNote">Times and duration are never guessed. Enter only what the prescription or pharmacist confirms.</p>
+    <div id="translationFields"></div>
+    <label class="check-row">
+      <input id="verifyCheck" type="checkbox">
+      <span data-ui="verification">I checked the medicine and instructions against the prescription/package or a pharmacist. I understand the common-use and safety notes are AI-generated, may be incomplete, and are not personalized medical advice. I will verify them with a pharmacist. Translations are AI-generated and have not been independently reviewed.</span>
+    </label>
+    <button class="big-btn btn-green" id="confirmButton" type="button" disabled data-ui="confirm">Confirm and view instructions</button>
+  </section>
+
+  <section class="card hidden" id="step3">
+    <div class="result-head">
+      <h2 id="resultMedicine"></h2>
+      <p id="resultIngredient" class="small"></p>
+      <p class="eyebrow" data-ui="labelPurpose">Use stated on the label</p>
+      <p id="resultPurpose"></p>
+    </div>
+    <h3 data-ui="commonUseTitle">Common use (AI-generated)</h3>
+    <p class="small" data-ui="commonUseNote">General information only. This does not confirm what this medicine is or why it was prescribed. Verify the active ingredient with a pharmacist.</p>
+    <p id="resultCommonUse"></p>
+    <h3 data-ui="resultInstructions">Instructions</h3>
+    <p id="resultInstructions" aria-live="polite"></p>
+    <h3 data-ui="resultWarnings">Warnings visible on the label</h3>
+    <p id="resultWarnings"></p>
+    <h3 data-ui="possibleWarningsTitle">Possible safety notes (AI-generated)</h3>
+    <p class="small" data-ui="possibleWarningsNote">These are general possibilities, not personalized advice or a complete list. Check the package and ask a pharmacist.</p>
+    <p id="resultPossibleWarnings"></p>
+    <p id="resultConfidence" class="small"></p>
+    <div class="notice" data-ui="translationNotice">AI-generated translation: ask a fluent speaker and a pharmacist to verify important medicine instructions. If anything is unclear, do not guess—ask a healthcare professional.</div>
+
+    <h3 data-ui="calendarTitle">Medicine reminders</h3>
+    <p id="calendarMessage" class="small"></p>
+    <div id="calendarLinks"></div>
+    <p class="small" data-ui="calendarNote">Each link opens a recurring Google Calendar event for you to review and save. Calendar reminders are managed by Google Calendar, not MedExplain.</p>
+
+    <h3 data-ui="notificationTitle">Notification test</h3>
+    <p class="small" data-ui="notificationDescription">This only tests a notification now; it does not schedule future reminders. Browser notifications may not work when the page is closed.</p>
+    <button class="big-btn btn-outline" id="notifyButton" type="button"><span aria-hidden="true">🔔</span> <span data-ui="notify">Test notification now</span></button>
+    <button class="big-btn btn-outline" id="editDetailsButton" type="button"><span aria-hidden="true">✎</span> <span data-ui="editDetails">Edit reviewed details</span></button>
+    <button class="big-btn btn-outline" id="scanAgainButton" type="button"><span aria-hidden="true">↻</span> <span data-ui="scanAgain">Scan another</span></button>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const LANGUAGES = [
+  { code: "en", name: "English", locale: "en-UG" },
+  { code: "lg", name: "Luganda", locale: "lg-UG" },
+  { code: "sw", name: "Kiswahili", locale: "sw-UG" },
+  { code: "nyn", name: "Runyankole", locale: "nyn-UG" }
+];
+const requestedLanguage = new URLSearchParams(location.search).get("language");
+let currentData = null;
+let selectedLanguage = LANGUAGES.some(language => language.code === requestedLanguage)
+  ? requestedLanguage
+  : "en";
+let imageBase64 = "";
+let imageMimeType = "";
+let UI_COPY = {
+  en: {
+    purposeEditor: "Use stated on the label",
+    instructionsEditor: "Translated instructions",
+    warningsEditor: "Warnings stated on the label",
+    commonUseEditor: "Common use (AI-generated; verify)",
+    possibleWarningsEditor: "Possible safety notes (AI-generated; verify)",
+    activeIngredient: "Active ingredient, if clearly identified",
+    activeIngredientResult: "Active ingredient:",
+    labelPurpose: "Use stated on the label",
+    commonUseTitle: "Common use (AI-generated)",
+    commonUseNote: "General information only. This does not confirm what this medicine is or why it was prescribed. Verify the active ingredient with a pharmacist.",
+    commonUseMissing: "A common use could not be identified reliably. Ask a pharmacist to confirm the medicine.",
+    possibleWarningsTitle: "Possible safety notes (AI-generated)",
+    possibleWarningsNote: "These are general possibilities, not personalized advice or a complete list. Check the package and ask a pharmacist.",
+    possibleWarningsMissing: "No general safety notes could be identified reliably. Check the package or ask a pharmacist.",
+    editDetails: "Edit reviewed details",
+    confidenceMissing: "Confidence was not provided.",
+    confidenceLabel: "AI reading confidence:",
+    confidenceNotMedical: "(not a measure of medical correctness).",
+    reviewNeeded: "Extra review needed.",
+    lowConfidence: "The reading confidence is low.",
+    unclearFields: "Unclear fields:",
+    incompleteResponse: "The scan response was incomplete. Try a clearer photo.",
+    missingLanguageResult: "A language result was missing. Please scan again.",
+    unreadableResponse: "The AI response could not be safely read. Please try a clearer photo.",
+    analysisNetworkError: "Could not analyze the photo. Check that the local app server is running.",
+    choosePhotoError: "Choose a medicine photo first.",
+    invalidImageError: "Choose a JPG, PNG, or WebP image.",
+    largeImageError: "Choose an image smaller than 8 MB.",
+    imageReadError: "The selected photo could not be read. Please try another image.",
+    timeError: "Enter dose times in 24-hour HH:MM format, separated by commas.",
+    durationError: "Enter a confirmed duration between 1 and 365 days, or leave it blank.",
+    englishInstructionsError: "Review or enter the English instructions before continuing.",
+    medicineMissing: "Medicine name not clearly visible",
+    medicineName: "Medicine name",
+    purposePrefix: "For:",
+    purposeMissing: "Purpose was not clearly stated on the label.",
+    translationMissing: "No translation was returned for this language. Ask a fluent speaker or pharmacist; do not rely on a guess.",
+    warningsMissing: "No warnings were clearly read from the photo. This does not mean there are no warnings; check the package or ask a pharmacist.",
+    selectedLanguage: "Selected language:",
+    calendarEmpty: "No complete, confirmed schedule is available. MedExplain will not guess times or duration; ask a pharmacist before creating reminders.",
+    calendarCreate: "Create one Calendar event for each confirmed dose time. These times and duration came from your review.",
+    calendarSafety: "AI-assisted instructions; verify with a pharmacist.",
+    checkPrescription: "Check prescription",
+    medicineReminder: "Medicine reminder",
+    doseLabel: "Dose at",
+    doseDays: "day(s)",
+    addCalendar: "Add to Calendar",
+    notificationsUnsupported: "Notifications are not supported in this browser. You can create calendar reminders above.",
+    notificationsDenied: "Notification permission was not granted. You can create calendar reminders above.",
+    notificationTitle: "MedExplain notification test",
+    notificationTestBody: "This is only a test. It is not a scheduled dose reminder for",
+    yourMedicine: "your medicine"
+  }
+};
+
+function text(key) {
+  const selectedCopy = UI_COPY[selectedLanguage] && UI_COPY[selectedLanguage][key];
+  return selectedCopy || (UI_COPY.en && UI_COPY.en[key]) || key;
+}
+
+function applyInterfaceLanguage() {
+  document.querySelectorAll("[data-ui]").forEach(element => {
+    if (element.dataset.uiOriginal === undefined) {
+      element.dataset.uiOriginal = element.textContent;
+    }
+    const translated = UI_COPY[selectedLanguage] && UI_COPY[selectedLanguage][element.dataset.ui];
+    element.textContent = translated || element.dataset.uiOriginal;
+  });
+  for (const [directive, attribute] of [
+    ["uiAria", "aria-label"],
+    ["uiAlt", "alt"],
+    ["uiPlaceholder", "placeholder"]
+  ]) {
+    document.querySelectorAll("[data-" + directive.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()) + "]")
+      .forEach(element => {
+        const originalKey = directive + "Original";
+        if (element.dataset[originalKey] === undefined) {
+          element.dataset[originalKey] = element.getAttribute(attribute) || "";
+        }
+        const translated = UI_COPY[selectedLanguage] && UI_COPY[selectedLanguage][element.dataset[directive]];
+        element.setAttribute(attribute, translated || element.dataset[originalKey]);
+      });
+  }
+  document.querySelectorAll("[data-ui]").forEach(element => {
+    if (element.dataset.ui === "displayLanguage") {
+      document.getElementById("languageSelect").setAttribute("aria-label", element.textContent);
+    }
+  });
+  document.documentElement.lang =
+    LANGUAGES.find(item => item.code === selectedLanguage).locale;
+}
+
+async function loadInterfaceTranslations() {
+  const response = await fetch("/ui-translations.json", { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error("The interface translation file could not be loaded.");
+  }
+  const translations = await response.json();
+  if (!translations || !translations.lg || !translations.sw || !translations.nyn) {
+    throw new Error("The interface translation file is incomplete.");
+  }
+  UI_COPY = Object.assign({ en: UI_COPY.en }, translations);
+  applyInterfaceLanguage();
+  if (currentData) renderResult();
+}
+
+function setActiveStep(activeStep) {
+  document.querySelectorAll("[data-step-indicator]").forEach(item => {
+    const step = Number(item.dataset.stepIndicator);
+    item.classList.toggle("active", step === activeStep);
+    item.classList.toggle("complete", step < activeStep);
+    if (step === activeStep) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+}
+
+const fileInput = document.getElementById("fileInput");
+const analyzeButton = document.getElementById("analyzeButton");
+const errorBox = document.getElementById("error");
+document.getElementById("languageSelect").value = selectedLanguage;
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files && fileInput.files[0];
+  imageBase64 = "";
+  imageMimeType = "";
+  const preview = document.getElementById("preview");
+  preview.removeAttribute("src");
+  preview.style.display = "none";
+  if (!file) return;
+  const acceptedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!acceptedTypes.includes(file.type)) {
+    showError(text("invalidImageError"));
+    fileInput.value = "";
+    return;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    showError(text("largeImageError"));
+    fileInput.value = "";
+    return;
+  }
+  errorBox.classList.add("hidden");
+  imageMimeType = file.type;
+  const reader = new FileReader();
+  reader.onerror = () => showError(text("imageReadError"));
+  reader.onload = () => {
+    const result = String(reader.result || "");
+    const comma = result.indexOf(",");
+    if (comma < 0) {
+      showError(text("imageReadError"));
+      return;
+    }
+    imageBase64 = result.slice(comma + 1);
+    preview.src = result;
+    preview.style.display = "block";
+  };
+  reader.readAsDataURL(file);
+});
+
+analyzeButton.addEventListener("click", analyze);
+document.getElementById("confirmButton").addEventListener("click", confirmReview);
+document.getElementById("verifyCheck").addEventListener("change", event => {
+  document.getElementById("confirmButton").disabled = !event.target.checked;
+});
+document.getElementById("languageSelect").addEventListener("change", event => {
+  selectedLanguage = event.target.value;
+  applyInterfaceLanguage();
+  renderResult();
+});
+document.getElementById("notifyButton").addEventListener("click", notifyMe);
+document.getElementById("editDetailsButton").addEventListener("click", () => {
+  document.getElementById("step3").classList.add("hidden");
+  document.getElementById("step2").classList.remove("hidden");
+  setActiveStep(2);
+});
+document.getElementById("scanAgainButton").addEventListener("click", () => {
+  location.href = "/?language=" + encodeURIComponent(selectedLanguage);
+});
+applyInterfaceLanguage();
+loadInterfaceTranslations().catch(error => {
+  console.error("Could not load MedExplain interface translations.", error);
+  showError("Local-language interface text could not be loaded. The app is still usable in English.");
+});
+
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.classList.remove("hidden");
+}
+
+function normalizeResponse(data) {
+  if (!data || typeof data !== "object" || typeof data.source_text !== "string") {
+    throw new Error(text("incompleteResponse"));
+  }
+  const translations = {};
+  for (const language of LANGUAGES) {
+    const translation = data.translations && data.translations[language.code];
+    if (!translation || typeof translation !== "object") {
+      throw new Error(text("missingLanguageResult"));
+    }
+    translations[language.code] = {
+      purpose: typeof translation.purpose === "string" ? translation.purpose : "",
+      instructions: typeof translation.instructions === "string" ? translation.instructions : "",
+      warnings: Array.isArray(translation.warnings)
+        ? translation.warnings.filter(item => typeof item === "string")
+        : [],
+      commonUse: typeof translation.common_use === "string" ? translation.common_use : "",
+      possibleWarnings: Array.isArray(translation.possible_warnings)
+        ? translation.possible_warnings.filter(item => typeof item === "string")
+        : []
+    };
+  }
+  const schedule = data.schedule && typeof data.schedule === "object" ? data.schedule : {};
+  const times = Array.isArray(schedule.times)
+    ? schedule.times.filter(time => typeof time === "string" && /^\d{2}:\d{2}$/.test(time))
+    : [];
+  return {
+    sourceText: data.source_text,
+    medicine: typeof data.medicine === "string" ? data.medicine : "",
+    strength: typeof data.strength === "string" ? data.strength : "",
+    activeIngredient: typeof data.active_ingredient === "string" ? data.active_ingredient : "",
+    instructions: typeof data.instructions_source === "string" ? data.instructions_source : "",
+    purpose: typeof data.purpose_source === "string" ? data.purpose_source : "",
+    warnings: Array.isArray(data.warnings_source)
+      ? data.warnings_source.filter(item => typeof item === "string")
+      : [],
+    translations,
+    times,
+    durationDays: Number.isInteger(schedule.duration_days) ? schedule.duration_days : null,
+    confidence: Number.isFinite(data.confidence) ? Math.min(1, Math.max(0, data.confidence)) : null,
+    uncertainFields: Array.isArray(data.uncertain_fields)
+      ? data.uncertain_fields.filter(item => typeof item === "string")
+      : []
+  };
+}
+
+function addTranslationEditor(container, language, value) {
+  const fieldset = document.createElement("fieldset");
+  fieldset.className = "translation";
+  const legend = document.createElement("legend");
+  legend.textContent = language.name;
+  fieldset.appendChild(legend);
+
+  for (const [field, labelText] of [
+    ["purpose", "purposeEditor"],
+    ["instructions", "instructionsEditor"],
+    ["warnings", "warningsEditor"],
+    ["common_use", "commonUseEditor"],
+    ["possible_warnings", "possibleWarningsEditor"]
+  ]) {
+    const id = "translation-" + language.code + "-" + field;
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.dataset.ui = labelText;
+    label.textContent = text(labelText);
+    const textarea = document.createElement("textarea");
+    textarea.id = id;
+    textarea.dataset.language = language.code;
+    textarea.dataset.field = field;
+    const valueField = field === "common_use" ? value.commonUse
+      : field === "possible_warnings" ? value.possibleWarnings
+      : value[field];
+    textarea.value = Array.isArray(valueField) ? valueField.join("\n") : valueField;
+    fieldset.append(label, textarea);
+  }
+  container.appendChild(fieldset);
+}
+
+function showReview(data) {
+  document.getElementById("sourceText").value = data.sourceText;
+  document.getElementById("medicineName").value = data.medicine;
+  document.getElementById("medicineStrength").value = data.strength;
+  document.getElementById("activeIngredient").value = data.activeIngredient;
+  document.getElementById("sourceInstructions").value = data.instructions;
+  document.getElementById("doseTimes").value = data.times.join(", ");
+  document.getElementById("durationDays").value = data.durationDays || "";
+  document.getElementById("confidence").textContent = data.confidence === null
+    ? text("confidenceMissing")
+    : text("confidenceLabel") + " " + Math.round(data.confidence * 100) +
+      "% " + text("confidenceNotMedical");
+  const uncertainty = document.getElementById("uncertainty");
+  if (data.confidence !== null && data.confidence < 0.75 || data.uncertainFields.length) {
+    uncertainty.textContent = text("reviewNeeded") + " " +
+      (data.confidence !== null && data.confidence < 0.75 ? text("lowConfidence") + " " : "") +
+      (data.uncertainFields.length
+        ? text("unclearFields") + " " + data.uncertainFields.join(", ") + "."
+        : "");
+    uncertainty.classList.remove("hidden");
+  } else {
+    uncertainty.textContent = "";
+    uncertainty.classList.add("hidden");
+  }
+  const fields = document.getElementById("translationFields");
+  fields.replaceChildren();
+  const language = LANGUAGES.find(item => item.code === selectedLanguage);
+  addTranslationEditor(fields, language, data.translations[language.code]);
+  document.getElementById("step1").classList.add("hidden");
+  document.getElementById("step2").classList.remove("hidden");
+  setActiveStep(2);
+}
+
+async function analyze() {
+  if (!imageBase64) {
+    showError(text("choosePhotoError"));
+    return;
+  }
+  errorBox.classList.add("hidden");
+  analyzeButton.disabled = true;
+  document.getElementById("languageSelect").disabled = true;
+  document.getElementById("loading").classList.remove("hidden");
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: { mimeType: imageMimeType, data: imageBase64 } })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The analysis request failed.");
+    if (typeof result.text !== "string") throw new Error("The AI returned no readable result.");
+    const cleaned = result.text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "").trim();
+    currentData = normalizeResponse(JSON.parse(cleaned));
+    showReview(currentData);
+  } catch (error) {
+    document.getElementById("languageSelect").disabled = false;
+    showError(error instanceof SyntaxError
+      ? text("unreadableResponse")
+      : (error.message || text("analysisNetworkError")));
+  } finally {
+    analyzeButton.disabled = false;
+    document.getElementById("loading").classList.add("hidden");
+  }
+}
+
+function confirmReview() {
+  if (!document.getElementById("verifyCheck").checked) return;
+  currentData.medicine = document.getElementById("medicineName").value.trim();
+  currentData.strength = document.getElementById("medicineStrength").value.trim();
+  currentData.activeIngredient = document.getElementById("activeIngredient").value.trim();
+  currentData.instructions = document.getElementById("sourceInstructions").value.trim();
+  const rawTimes = document.getElementById("doseTimes").value.trim();
+  currentData.times = rawTimes ? rawTimes.split(",").map(time => time.trim()) : [];
+  if (currentData.times.some(time => !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
+    alert(text("timeError"));
+    return;
+  }
+  const daysText = document.getElementById("durationDays").value.trim();
+  currentData.durationDays = daysText ? Number(daysText) : null;
+  if (currentData.durationDays !== null &&
+      (!Number.isInteger(currentData.durationDays) || currentData.durationDays < 1 || currentData.durationDays > 365)) {
+    alert(text("durationError"));
+    return;
+  }
+  document.querySelectorAll(".translation textarea").forEach(field => {
+    const target = currentData.translations[field.dataset.language];
+    if (field.dataset.field === "warnings" || field.dataset.field === "possible_warnings") {
+      const warnings = field.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      if (field.dataset.field === "possible_warnings") {
+        target.possibleWarnings = warnings;
+      } else {
+        target.warnings = warnings;
+      }
+    } else if (field.dataset.field === "common_use") {
+      target.commonUse = field.value.trim();
+    } else {
+      target[field.dataset.field] = field.value.trim();
+    }
+  });
+  if (!currentData.translations.en.instructions) {
+    alert(text("englishInstructionsError"));
+    return;
+  }
+  document.getElementById("step2").classList.add("hidden");
+  document.getElementById("step3").classList.remove("hidden");
+  setActiveStep(3);
+  renderResult();
+}
+
+function renderResult() {
+  if (!currentData) return;
+  const translation = currentData.translations[selectedLanguage];
+  const language = LANGUAGES.find(item => item.code === selectedLanguage);
+  document.getElementById("resultMedicine").textContent =
+    [currentData.medicine, currentData.strength].filter(Boolean).join(" ") || text("medicineMissing");
+  document.getElementById("resultIngredient").textContent = currentData.activeIngredient
+    ? text("activeIngredientResult") + " " + currentData.activeIngredient
+    : "";
+  document.getElementById("resultPurpose").textContent =
+    translation.purpose ? text("purposePrefix") + " " + translation.purpose : text("purposeMissing");
+  document.getElementById("resultCommonUse").textContent =
+    translation.commonUse || text("commonUseMissing");
+  document.getElementById("resultInstructions").textContent =
+    translation.instructions || text("translationMissing");
+  document.getElementById("resultWarnings").textContent = translation.warnings.length
+    ? translation.warnings.join(" • ")
+    : text("warningsMissing");
+  document.getElementById("resultPossibleWarnings").textContent = translation.possibleWarnings.length
+    ? translation.possibleWarnings.join(" • ")
+    : text("possibleWarningsMissing");
+  document.getElementById("resultConfidence").textContent =
+    (currentData.confidence === null
+      ? text("confidenceMissing") + " "
+      : text("confidenceLabel") + " " + Math.round(currentData.confidence * 100) + "%. ") +
+    text("selectedLanguage") + " " + language.name + ".";
+  renderCalendarLinks();
+}
+
+function calendarDate(date) {
+  const pad = number => String(number).padStart(2, "0");
+  return date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate()) +
+    "T" + pad(date.getHours()) + pad(date.getMinutes()) + pad(date.getSeconds());
+}
+
+function renderCalendarLinks() {
+  const container = document.getElementById("calendarLinks");
+  container.replaceChildren();
+  const message = document.getElementById("calendarMessage");
+  if (!currentData.times.length || !currentData.durationDays) {
+    message.textContent = text("calendarEmpty");
+    return;
+  }
+  message.textContent = text("calendarCreate");
+  const language = LANGUAGES.find(item => item.code === selectedLanguage);
+  const translatedInstructions = currentData.translations[selectedLanguage].instructions ||
+    currentData.translations.en.instructions;
+  currentData.times.forEach(time => {
+    const [hour, minute] = time.split(":").map(Number);
+    const start = new Date();
+    start.setHours(hour, minute, 0, 0);
+    if (start.getTime() <= Date.now()) start.setDate(start.getDate() + 1);
+    const end = new Date(start.getTime() + 15 * 60 * 1000);
+    const details = [
+      translatedInstructions,
+      text("medicineName") + ": " + [currentData.medicine, currentData.strength].filter(Boolean).join(" "),
+      text("selectedLanguage") + " " + language.name,
+      text("calendarSafety")
+    ].filter(Boolean).join("\n");
+    const query = new URLSearchParams({
+      text: text("medicineReminder") + ": " + (currentData.medicine || text("checkPrescription")),
+      dates: calendarDate(start) + "/" + calendarDate(end),
+      details,
+      recur: "RRULE:FREQ=DAILY;COUNT=" + currentData.durationDays
+    });
+    const row = document.createElement("div");
+    row.className = "calendar-dose";
+    const label = document.createElement("span");
+    label.textContent = text("doseLabel") + " " + time + " — " +
+      currentData.durationDays + " " + text("doseDays");
+    const link = document.createElement("a");
+    link.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&" + query.toString();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = text("addCalendar");
+    row.append(label, link);
+    container.appendChild(row);
+  });
+}
+
+async function notifyMe() {
+  if (!("Notification" in window)) {
+    alert(text("notificationsUnsupported"));
+    return;
+  }
+  let permission = Notification.permission;
+  if (permission === "default") permission = await Notification.requestPermission();
+  if (permission !== "granted") {
+    alert(text("notificationsDenied"));
+    return;
+  }
+  const medicine = currentData.medicine || text("yourMedicine");
+  new Notification(text("notificationTitle"), {
+    body: text("notificationTestBody") + " " + medicine + "."
+  });
+}
+</script>
+</body>
+</html>
